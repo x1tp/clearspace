@@ -1,0 +1,24 @@
+name: Windows CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Run tests
+        run: cargo test --locked --lib
+      - name: Build release executables
+        run: cargo build --release --locked --bin clearspace
+      - name: Package MSIX
+        run: pwsh -File packaging/build-msix.ps1 -SkipBuild
