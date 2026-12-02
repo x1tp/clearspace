@@ -1,0 +1,25 @@
+[package]
+name = "clearspace"
+version = "0.1.0"
+edition = "2024"
+description = "A local Windows disk usage explorer and careful cleanup assistant"
+
+[dependencies]
+eframe = { version = "0.33.3", default-features = false, features = ["default_fonts", "glow"] }
+rfd = "0.15"
+sysinfo = "0.37"
+walkdir = "2.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_UI_Shell"] }
+windows-core = "0.62"
+
+[dev-dependencies]
+trash = "5.2"
+
+[profile.release]
+opt-level = 2
+strip = true
+
