@@ -11,7 +11,19 @@ use std::{
 use eframe::egui;
 use model::{ScanEvent, format_bytes};
 
+#[cfg(windows)]
+fn harden_dll_search_path() {
+    use windows::Win32::System::LibraryLoader::{
+        LOAD_LIBRARY_SEARCH_SYSTEM32, SetDefaultDllDirectories,
+    };
+    let _ = unsafe { SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32) };
+}
+
+#[cfg(not(windows))]
+fn harden_dll_search_path() {}
+
 fn main() -> ExitCode {
+    harden_dll_search_path();
     let args: Vec<String> = std::env::args().skip(1).collect();
     if !args.is_empty() {
         attach_console();

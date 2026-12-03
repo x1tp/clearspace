@@ -6,6 +6,7 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() != Ok("msvc") {
         return;
     }
+    println!("cargo:rustc-link-arg=/DEPENDENTLOADFLAG:0x800");
 
     let out_dir = PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
     let rc_path = out_dir.join("clearspace.rc");

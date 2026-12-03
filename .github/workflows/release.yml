@@ -22,11 +22,11 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       unsigned-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: Resolve release version
         id: version
         env:
@@ -70,14 +70,14 @@ jobs:
         run: pwsh -File packaging/build-msix.ps1 -Version $env:VERSION -SkipBuild
       - name: Upload unsigned portable ZIP for SignPath
         id: upload-unsigned
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: unsigned-portable
           path: dist/Clearspace-${{ steps.version.outputs.version }}-win-x64.zip
           if-no-files-found: error
           compression-level: 0
       - name: Upload unsigned MSIX
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: unsigned-msix
           path: dist/Clearspace-${{ steps.version.outputs.version }}-x64.msix
@@ -100,7 +100,7 @@ jobs:
             throw 'SIGNPATH_ENABLED is true but signing secrets are missing.'
           }
       - name: Submit portable executables for SignPath signing
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
@@ -122,7 +122,7 @@ jobs:
             }
           }
       - name: Upload signed portable ZIP
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: signed-portable
           path: signed-artifact/Clearspace-${{ needs.build.outputs.version }}-win-x64.zip
@@ -137,18 +137,18 @@ jobs:
     steps:
       - name: Download signed portable ZIP
         if: needs.sign-signpath.result == 'success'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: signed-portable
           path: release-assets
       - name: Download unsigned portable ZIP
         if: needs.sign-signpath.result == 'skipped'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: unsigned-portable
           path: release-assets
       - name: Download unsigned MSIX
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: unsigned-msix
           path: release-assets
@@ -162,7 +162,7 @@ jobs:
           }
           $checksums | Set-Content -LiteralPath release-assets/SHA256SUMS.txt -Encoding ascii
       - name: Publish GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           fail_on_unmatched_files: true
           files: |

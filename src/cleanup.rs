@@ -301,6 +301,25 @@ mod recycle_sink {
     }
 }
 
+#[cfg(windows)]
+fn windows_explorer_exe() -> Result<PathBuf, String> {
+    use std::ffi::OsString;
+    use std::os::windows::ffi::OsStringExt;
+    use windows::Win32::System::SystemInformation::GetWindowsDirectoryW;
+
+    let mut buffer = [0u16; 32768];
+    let len = unsafe { GetWindowsDirectoryW(Some(&mut buffer)) } as usize;
+    if len == 0 || len >= buffer.len() {
+        return Err("Could not locate the Windows directory".into());
+    }
+    Ok(PathBuf::from(OsString::from_wide(&buffer[..len])).join("explorer.exe"))
+}
+
+#[cfg(not(windows))]
+fn windows_explorer_exe() -> Result<PathBuf, String> {
+    Ok(PathBuf::from("explorer.exe"))
+}
+
 pub fn reveal(path: &Path) -> Result<(), String> {
     if !path.exists() {
         return Err("This path is no longer available.".into());
@@ -320,7 +339,7 @@ pub fn reveal(path: &Path) -> Result<(), String> {
     }
     #[cfg(not(windows))]
     argument.push(path.as_os_str());
-    std::process::Command::new("explorer.exe")
+    std::process::Command::new(windows_explorer_exe()?)
         .arg(argument)
         .spawn()
         .map(|_| ())
@@ -328,7 +347,7 @@ pub fn reveal(path: &Path) -> Result<(), String> {
 }
 
 pub fn open_recycle_bin() -> Result<(), String> {
-    std::process::Command::new("explorer.exe")
+    std::process::Command::new(windows_explorer_exe()?)
         .arg("shell:RecycleBinFolder")
         .spawn()
         .map(|_| ())
